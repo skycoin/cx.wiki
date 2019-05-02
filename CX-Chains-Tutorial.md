@@ -1,6 +1,12 @@
 # Introduction to CX chains
 
-CX chains are CX programs that run on the Skycoin blockchain. A CX chain works by separating a CX program into two parts: its program state and transaction code. The program state is what is stored on the blockchain, and it is updated every time a transaction is run. Consider the code below:
+This text gives you an introduction to running CX program "on the blockchain". This means that you will write programs in the CX language that is stored on a Skycoin Fiber blockchain. It is assumed that the reader of this text has a basic understanding of CX itself, as well as a number of key components in the Skycoin universe.
+
+# Getting Started
+
+A blockchain is a distributed ledger secured by cryptograpic methods. The Skycoin blockchain, and most other blockchains like e.g. Bitcoin, contains records that represent an amount of a digital asset. Such assets is normally a crypto coin like Skycoin or Bitcoin.
+
+However, a blockchain can also store many other types of data. A _CX chain_ is a blockchain that contains a CX program and everything that is necessary to run it in a series of updates. A CX chain works by separating a CX program into two parts: its _program state_ and the so called _transaction code_. The program state is stored on the blockchain, and it is updated every time a transaction is run. Consider the code below:
 
 ```
 package main
@@ -10,7 +16,17 @@ func main() {
 }
 ```
 
-One could think that this CX program represents an empty program state, but this is not the case. The program state consists of the following parts: a code segment, a stack segment, a data segment and a heap segment; just like any CX program. In the case of the example above, it would represent a code segment containing a single package with a single function. As the `main` function is empty, nothing will run and the stack and heap segments will be empty. Furthermore, as we do not have any global variables, the data segment will be empty too. Let's have a look at the following CX program:
+One could think that this CX program represents an empty program state, but this is not the case. The program state consists of the following parts: 
+* a code segment
+* a stack segment
+* a data segment
+* a heap segment
+
+This is exactly like any CX program, but in this case the running state represented by the segments listed above is stored on a blockchain instead of in RAM. 
+
+In the case of the example above, it would represent a code segment containing a single package (`main`) with a single function (`main`). As the `main` function is empty, nothing will run and the stack and heap segments will be empty. Furthermore, as we do not have any global variables, the data segment will be empty too. 
+
+Now, let's have a look at a slightly more complex example:
 
 ```
 package main
@@ -22,9 +38,11 @@ func main() {
 }
 ```
 
-In this case, we have a code segment similar to the previous example and we have two pieces of data in the data segment: a global variable and the string "Richard" (and the global pointing to that string).
+In this case, we have a code segment similar to the previous example and we have two pieces of data in the data segment: a global string variable and the string value "Richard". The variable points to the string value so that the value can be accessed by using the variable in the code.
 
-In order to store a CX program on the Skycoin blockchain (which results in a "CX chain") we need to serialize the program. To serialize a program all the packages, structs, functions, globals, etc. of a CX program are converted to byte slices (check `cx/serialize.go` if you are curious), as well as the stack, the data and heap memory segments. As a consequent, if a program with many packages, functions, etc. is used to initiate a CX chain, the program state stored on the blockchain will be big, even if the program is not creating any heap objects or using deep function calls that fill the stack. Just to make it clearer, the following code would also result in a very big program state:
+In order to store the CX program on the Skycoin blockchain, we need to serialize it. To serialize a program, all the packages, structs, functions, globals, etc. of the CX program are converted to a series of bytes, called a slice. The same happens to the stack, the data and heap memory segments. These slices are stored in a transaction on the blockchain, which results in a "CX chain".  (You can look at `cx/serialize.go` in the CX source code if you are curious about the details.)
+
+As a consequence, if a program with many packages, functions, etc. is used to initiate a CX chain, the program state stored on the blockchain will be big, even if the program is not creating any heap objects or using deep function calls that fill the stack. Just to make it clearer, the following rather simple code would result in a very big program state:
 
 ```
 package main
@@ -53,7 +71,7 @@ func main() {
 
 }
 ```
-
+and
 ```
 package main
 import "bc"
@@ -65,9 +83,9 @@ func main() {
 }
 ```
 
-The first code snippet is our "blockchain code" and the second snippet is our "transaction code". As can be seen in the blockchain code, there are two packages: `bc` and `main`. Then, if we pay attention to the transaction code, we can see that its `main` package is importing `bc`. The blockchain code (which will become the CX chain's program state) can be seen as a code library that can store mutable state, and the transaction code can be seen as a program that is importing the blockchain code -- which is exactly what is happening.
+The first code snippet is our _blockchain code_ and the second snippet is our _transaction code_. As can be seen in the blockchain code, there are two packages: `bc` and `main`. Then, if we pay attention to the transaction code, we can see that its `main` package is importing `bc`. The blockchain code (which will become the CX chain's program state) can be seen as a code library that can store mutable state, and the transaction code can be seen as a program that is importing the blockchain code -- which is exactly what is happening.
 
-"But that's not useful, I can just create another file with that code and import it" you might be thinking. Remember, you can also store state and that state can be mutated:
+"But that's not useful, I can just create another file with that code and import it" you might be thinking. However, remember that you can also store state and that state can be mutated. Consider this case:
 
 ```
 package bc
@@ -85,7 +103,7 @@ func main() {
 
 }
 ```
-
+and
 ```
 package main
 import "bc"
@@ -95,7 +113,9 @@ func main() {
 }
 ```
 
-In the example above, we can see that we have a `numTransactions` global variable, which is increased by one if `LogTransaction` is called. This simple program can help us track how many times a transaction has been created and broadcasted.
+In the example above, we can see that we have a global variable called `numTransactions`, which is increased by one if `LogTransaction` is called. This simple program can help us track how many times a transaction has been created and broadcasted.
+
+**IW edited the text above this line. Below is the original text**
 
 # TL;DR
 

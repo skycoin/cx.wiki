@@ -1,3 +1,19 @@
+Table of Contents
+=================
+
+   * [Introduction to CX chains](#introduction-to-cx-chains)
+   * [Getting Started](#getting-started)
+      * [Explain that we can initialize in the blockchain code](#explain-that-we-can-initialize-in-the-blockchain-code)
+   * [TL;DR](#tldr)
+   * [Limitations, bugs and non-desirable behaviors](#limitations-bugs-and-non-desirable-behaviors)
+   * [More examples](#more-examples)
+      * [Hello, world!](#hello-world)
+      * [Blockchain counter](#blockchain-counter)
+      * [Saving factorial state to run later](#saving-factorial-state-to-run-later)
+      * [Mario video game, save score](#mario-video-game-save-score)
+      * [Smart contract](#smart-contract)
+      * [Paying salaries](#paying-salaries)
+
 # Introduction to CX chains
 
 This text gives you an introduction to running CX program "on the blockchain". This means that you will write programs in the CX language that is stored on a Skycoin Fiber blockchain. It is assumed that the reader of this text has a basic understanding of CX itself, as well as a number of key components in the Skycoin universe.
@@ -115,7 +131,7 @@ func main() {
 
 In the example above, we can see that we have a global variable called `numTransactions`, which is increased by one if `LogTransaction` is called. This simple program can help us track how many times a transaction has been created and broadcasted.
 
-**IW edited the text above this line. Below is the original text**
+## Explain that we can initialize in the blockchain code
 
 # TL;DR
 
@@ -200,13 +216,9 @@ cx --transaction --heap-initial 100 --stack-size 100 examples/blockchain/counter
 * When broadcasting a transaction, it is also run locally. This is a problem if the transaction takes a considerable amount of time as it would be run locally and then the node would run it again.
 * We need a way to set a seed for random numbers for the initial program state. This way we ensure determinism in subsequent transactions. Also, this seed should not be able to be changed by any transaction.
 
-# Creating public, secret key and genesis address
+# More examples
 
-```
-skycoin-cli addressGen
-```
-
-# Hello, world!
+## Hello, world!
 
 ```
 cx --heap-initial 100 --stack-size 100 --blockchain examples/blockchain/hello-world-bc.cx
@@ -216,7 +228,7 @@ cx --heap-initial 100 --stack-size 100 --blockchain examples/blockchain/hello-wo
 cx --heap-initial 100 --stack-size 100 --transaction examples/blockchain/hello-world-txn.cx 
 ```
 
-# Blockchain counter
+## Blockchain counter
 
 ```
 cx --heap-initial 100 --stack-size 100 --blockchain examples/blockchain/counter-bc.cx
@@ -230,10 +242,10 @@ cx --heap-initial 100 --stack-size 100 --transaction examples/blockchain/counter
 cx --heap-initial 100 --stack-size 100 --broadcast examples/blockchain/counter-txn.cx 
 ```
 
-# Saving factorial state to run later
+## Saving factorial state to run later
 
-# Mario video game, save score
+## Mario video game, save score
 
-# Smart contract
+## Smart contract
 
-# Paying salaries
+## Paying salaries

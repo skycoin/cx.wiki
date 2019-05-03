@@ -131,7 +131,61 @@ func main() {
 
 In the example above, we can see that we have a global variable called `numTransactions`, which is increased by one if `LogTransaction` is called. This simple program can help us track how many times a transaction has been created and broadcasted.
 
-## Explain that we can initialize in the blockchain code
+As you may have noticed, the `main` function in the blockchain code is empty. The whole `main` package and any function that is in that package will be destroyed once the program state is created and stored on the blockchain. This does not mean that the `main` package is useless though, as it can be used to initialize the program state. For example, have a look at the following blockchain and transaction codes:
+
+```
+package bc
+
+var matrix [10][10]i32
+
+func initMatrix() {
+	for y := 0; y < 10; y++ {
+		for x := 0; x < 10; x++ {
+			matrix[x][y] = 1
+		}
+	}
+}
+
+func PrintMatrix() {
+	for i := 0; i < 10; i++ {
+		for j := 0; j < 10; j++ {
+			printf("%d", matrix[i][j])
+		}
+		printf("\n")
+	}
+}
+
+func FlipBit(x i32, y i32) {
+	if matrix[x][y] == 1 {
+		matrix[x][y] = 0
+	}
+	for i := 0; i < 10; i++ {
+		for j := 0; j < 10; j++ {
+			printf("%d", matrix[i][j])
+		}
+		printf("\n")
+	}
+}
+
+package main
+import "bc"
+
+func main() {
+	bc.initMatrix()
+}
+```
+and
+```
+package main
+import "bc"
+
+func main() {
+	bc.FlipBit(3, 4)
+	bc.PrintMatrix()
+}
+```
+
+We use `bc.initMatrix` to initialize `matrix` to 1s, and the transaction code uses `bc.FlipBit` to change one of the cells of the matrix to 0.
 
 # TL;DR
 

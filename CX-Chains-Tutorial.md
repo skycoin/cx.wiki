@@ -196,7 +196,8 @@ We use `bc.initMatrix` to initialize `matrix` to 1s, and the transaction code us
 Assuming you have a working CX installation.
 
 * Use a Linux system, as it has not been tested on Windows.
-* Install Skycoin's cli
+* Install Skycoin's cli.
+* Create the directory `$GOPATH/src/github.com/skycoin/cx/src/params` if it doesn't exist already.
 
 ```
 $ cd $GOPATH/src/github.com/skycoin/skycoin/cmd/cli

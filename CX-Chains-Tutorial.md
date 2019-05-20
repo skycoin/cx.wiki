@@ -4,7 +4,7 @@ Table of Contents
    * [Introduction to CX chains](#introduction-to-cx-chains)
    * [Getting Started](#getting-started)
       * [Explain that we can initialize in the blockchain code](#explain-that-we-can-initialize-in-the-blockchain-code)
-   * [TL;DR](#tldr)
+   * [Setup Process](#setup-process)
    * [Limitations, bugs and non-desirable behaviors](#limitations-bugs-and-non-desirable-behaviors)
    * [More examples](#more-examples)
       * [Hello, world!](#hello-world)
@@ -20,9 +20,9 @@ This text gives you an introduction to running CX program "on the blockchain". T
 
 # Getting Started
 
-A blockchain is a distributed ledger secured by cryptograpic methods. The Skycoin blockchain, and most other blockchains like e.g. Bitcoin, contains records that represent an amount of a digital asset. Such an asset is normally a crypto coin like Skycoin or Bitcoin.
+A blockchain is a distributed ledger secured by cryptographic methods. The Skycoin blockchain, and most other blockchains like e.g. Bitcoin, contains records that represent an amount of a digital asset. Such an asset is normally a crypto coin like Skycoin or Bitcoin.
 
-However, a blockchain can also store many other types of data. A _CX chain_ is a blockchain that contains a CX program and everything that is necessary to run it in a series of updates. A CX chain works by separating a CX program into two parts: its _program state_ and the so called _transaction code_. The program state is stored on the blockchain, and it is updated every time a transaction is run. In this case, "update" means that the new state is stored in a new block in the blockchain.
+However, a blockchain can also store many other types of data. A _CX chain_ is a blockchain that contains a CX program and everything that is necessary to run it in a series of updates. A CX chain works by separating a CX program into two parts: its _program code_ and the so called _transaction code_. The program state is stored on the blockchain, and it is updated every time a transaction is run. In this case, "update" means that the new state is stored in a new block in the blockchain.
 
 Consider the code below:
 
@@ -45,6 +45,7 @@ This is exactly like any CX program, but in this case the running state represen
 In the case of the example above, it would represent a code segment containing a single package (`main`) with a single function (`main`). As the `main` function is empty, nothing will run and the stack and heap segments will be empty. Furthermore, as we do not have any global variables, the data segment will be empty too. 
 
 Now, let's have a look at a slightly more complex example:
+
 
 ```
 package main
@@ -89,7 +90,9 @@ func main() {
 
 }
 ```
+
 and
+
 ```
 package main
 import "bc"
@@ -121,7 +124,10 @@ func main() {
 
 }
 ```
+
 and
+
+
 ```
 package main
 import "bc"
@@ -178,7 +184,9 @@ func main() {
 	bc.initMatrix()
 }
 ```
+
 and
+
 ```
 package main
 import "bc"
@@ -189,18 +197,44 @@ func main() {
 }
 ```
 
-We use `bc.initMatrix` to initialize `matrix` to 1s, and the transaction code uses `bc.FlipBit` to change one of the cells of the matrix to 0.
+We use `bc.initMatrix` to initialize `matrix` to 1s, and the transaction code
+uses `bc.FlipBit` to change one of the cells of the matrix to 0.
 
-# TL;DR
+Now, this should be enough to give you a quick introduction to what you can
+do. Now, let us go into the details of how to set up a development environment
+and create your own CX blockchain.
 
-Assuming you have a working CX installation.
+# Setup Process
 
-* Use a Linux system, as it has not been tested on Windows.
-* Install Skycoin's cli.
-* Create the directory `$GOPATH/src/github.com/skycoin/cx/src/params` if it doesn't exist already.
+First, this introduction assumes that you have a working CX installation,
+installed from the CX sources.  If you do not, then first, follow the
+instructions in the sources on how to do that.
 
+**NOTE: At the current early stage, you need to run this on Linux, since the
+  CX blockchain has not been tested on Windows or MacOS X.**
+
+After you have a working CX, perform the following steps:
+
+* Update your CX repository:
+
+```bash
+$ cd $GOPATH/src/github.com/skycoin/cx
+$ git pull origin develop
 ```
-$ cd $GOPATH/src/github.com/skycoin/skycoin/cmd/cli
+
+* Recompile with `make build`
+  * NOTE: The Makefile works on Debian only at the moment. This will be fixed soon. In case you are not using Debian, the limitation is in the OpenGL dependencies; you need to find the alternatives of the following libraries (debian-based distros):
+    * libgl1-mesa-dev
+    * libxi-dev
+    * libperl-dev
+    * libcairo2-dev
+    * libpango1.0-dev
+    * libglib2.0-dev
+
+* Install Skycoin's command line interface (cli) It is in the CX repository:
+
+```bash
+$ cd $GOPATH/src/github.com/skycoin/cx/cmd/cli
 $ ./install.sh
 ```
 
@@ -208,112 +242,85 @@ $ ./install.sh
 * Replace the fields `blockchain_pubkey_str` and `genesis_address_str` in `./fiber.toml` with the values generated by `skycoin-cli addressGen` (`public_key` and `address`, respectively)
 * Run
 
-```
-cx --blockchain --heap-initial 100 --stack-size 100
-   --secret-key $SECKEY
-   --public-key $PUBKEY
-   --genesis-address $GENADDR
+```bash
+cx --blockchain \
+   --secret-key $SECKEY \
    ./examples/blockchain/counter-bc.cx
 ```
 
 * Write down the blockchain's genesis signature that is shown at the bottom. CX will update fiber.toml's `genesis_signature_str` field with your new genesis signature.
 * Start a publisher node (use the data obtained from running the previous commands; you can create bash variables that hold these values for convenience):
 
-```
+```bash
 cx --publisher --genesis-address $GENESIS_ADDRESS \
    --genesis-signature $GENESIS_SIGNATURE \
    --secret-key $SECRET_KEY \
    --public-key $PUBLIC_KEY
 ```
 
-* Run a peer node (for now, it MUST use port 6001):
+* Run a peer node (**for now, it MUST use port 6001)**:
 
-```
+```bash
 cx --peer --genesis-address $GENESIS_ADDRESS \
    --port 6001 \
    --genesis-signature $GENESIS_SIGNATURE \
    --public-key $PUBLIC_KEY
 ```
 
-* Create a wallet (for now... you need to use this address. This will be changed ASAP):
-  * I'm including this code I used for tests. It can also be done with `skycoin-cli`.
-  * You MUST export the wallet name and address as $WALLET and $ADDRESS, respectively.
+* Create a wallet (for now you need to use this seed. This will be changed ASAP):
 
-```
-    ADDRESS="TkyD4wD64UE6M5BkNQA17zaf7Xcg4AufwX"
-    SEED="museum nothing practice weird wheel dignity economy attend mask recipe minor dress"
-    LABEL="cxcoin"
-    CSRF_TOKEN=$(curl -s http://127.0.0.1:6421/api/v1/csrf | jq -r '.csrf_token')
-    
-    WALLET=$(curl -s -X POST http://127.0.0.1:6421/api/v1/wallet/create \
-         -H "X-CSRF-Token: $CSRF_TOKEN" \
-         -H "Content-Type: application/x-www-form-urlencoded" \
-         -d "seed=$SEED" \
-         -d "coin=$LABEL" \
-         -d "label=$LABEL")
-
-    echo $WALLET
-    WALLET=$(echo $WALLET | jq -r '.meta.filename')
-    
-    echo $ADDRESS
-    echo $WALLET
-    
-    export ADDRESS
-    export WALLET
+```bash
+cx --create-wallet --wallet-seed "museum nothing practice weird wheel dignity economy attend mask recipe minor dress"
 ```
 
 * You can test a transaction (without broadcasting the new program state) with:
 
-```
-cx --transaction --heap-initial 100 --stack-size 100 examples/blockchain/counter-txn.cx
+```bash
+cx --transaction examples/blockchain/counter-txn.cx
 ```
 
 * And you can broadcast it with:
 
-```
-cx --transaction --heap-initial 100 --stack-size 100 examples/blockchain/counter-txn.cx
+```bash
+cx --secret-key $SECRET_KEY --broadcast examples/blockchain/counter-txn.cx
 ```
 
 # Limitations, bugs and non-desirable behaviors
 
-* It has only been tested on Linux (Debian)
-* You can't send and receive SKY or any other cryptocurrency on Fiber (which is a good thing, as this CX chains are still in their experimental stage).
+At the time of writing, the CXChain implementation suffers from a number of limitations and bugs. But remember that this is only a beta version and we will work to improve the state of CX and Skycoin Fiber.
+
+* CXChain has only been tested on Linux, and the Debian distribution at that.
+* You cannot send and receive SKY or any other cryptocurrency on Fiber (which is a good thing, as this CX chains are still in their experimental stage).
 * You need to wait a few seconds before creating and broadcasting a new transaction.
-* We don't have any security mechanism to prevent someone from calling or accessing certain parts of a CX chain's program state.
+* We don't have any security mechanism to prevent someone from calling or accessing certain parts of a CX chain's program state.  If you need security at this point, you should set up a firewall to your development workstation or work offline.
 * The wallet's address that is sending transactions is hard coded at the moment.
 * When broadcasting a transaction, it is also run locally. This is a problem if the transaction takes a considerable amount of time as it would be run locally and then the node would run it again.
 * We need a way to set a seed for random numbers for the initial program state. This way we ensure determinism in subsequent transactions. Also, this seed should not be able to be changed by any transaction.
 
 # More examples
 
+In the CX source code you can find a number of increasingly complex examples that we have put together to increase your understanding:
+
 ## Hello, world!
 
-```
+```bash
 cx --heap-initial 100 --stack-size 100 --blockchain examples/blockchain/hello-world-bc.cx
 ```
 
-```
+```bash
 cx --heap-initial 100 --stack-size 100 --transaction examples/blockchain/hello-world-txn.cx 
 ```
 
 ## Blockchain counter
 
-```
+```bash
 cx --heap-initial 100 --stack-size 100 --blockchain examples/blockchain/counter-bc.cx
 ```
 
-```
+```bash
 cx --heap-initial 100 --stack-size 100 --transaction examples/blockchain/counter-txn.cx 
 ```
 
-```
+```bash
 cx --heap-initial 100 --stack-size 100 --broadcast examples/blockchain/counter-txn.cx 
 ```
-
-## Saving factorial state to run later
-
-## Mario video game, save score
-
-## Smart contract
-
-## Paying salaries

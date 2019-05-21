@@ -273,6 +273,15 @@ cx --peer --genesis-address $GENESIS_ADDRESS \
 cx --create-wallet --wallet-seed "museum nothing practice weird wheel dignity economy attend mask recipe minor dress"
 ```
 
+* Restart your peer node by pressing `Ctrl-C` to stop the peer node process, and then run again this:
+
+```bash
+cx --peer --genesis-address $GENESIS_ADDRESS \
+   --port 6001 \
+   --genesis-signature $GENESIS_SIGNATURE \
+   --public-key $PUBLIC_KEY
+```
+
 * You can test a transaction (without broadcasting the new program state) with:
 
 ```bash

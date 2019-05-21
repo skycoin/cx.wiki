@@ -243,9 +243,10 @@ $ ./install.sh
 * Run
 
 ```bash
-cx --blockchain \
-   --secret-key $SECKEY \
-   ./examples/blockchain/counter-bc.cx
+cx --blockchain --heap-initial 100 --stack-size 100 \
+    --secret-key $SECRET_KEY \
+    --public-key $PUBLIC_KEY \
+    ./examples/blockchain/counter-bc.cx
 ```
 
 * Write down the blockchain's genesis signature that is shown at the bottom. CX will update fiber.toml's `genesis_signature_str` field with your new genesis signature.

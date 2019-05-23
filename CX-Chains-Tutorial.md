@@ -1,3 +1,5 @@
+> This tutorial is valid for CX 0.7beta
+
 Table of Contents
 =================
 

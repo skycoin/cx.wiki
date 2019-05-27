@@ -202,7 +202,7 @@ Other fields that can be of interest in this file are:
 - `max_block_size`
 - `unconfirmed_max_transaction_size`.
 
-<!--- Ask for formal definitions of these parameters -->
+These fields control how large a CX chain's transactions can be. The default is set to be 5 Mb for all of these parameters.
 
 Lastly, any field related to the configuration of a cryptocurrency should be ignored and left untouched for the functionality of a CX chain, specifically: 
 
@@ -211,8 +211,6 @@ Lastly, any field related to the configuration of a cryptocurrency should be ign
 - `unconfirmed_burn_factor`
 - `max_coin_supply`
 - `user_burn_factor`
-
-<!--- Discuss remaining fields: blockchain_seckey_str, default_connections, genesis_timestamp, peer_list_url, port, web_interface_port, distribution_addresses, distribution_addresses_total, initial_unlocked_count -->
 
 # Initializing a CX Chain
 
@@ -238,13 +236,35 @@ The workflow – which occurs when running, for example, `cx --blockchain --secr
    4. `fiber.toml`'s field `genesis_signature_str` is updated automatically with the new genesis signature.
    5. The genesis signature is printed to standard output, so the user can take note of it.
 
+The diagram below illustrates how the different parts and processes that have been reviewed until now interact among them in order to generate the initial program state.
+
+[![init-stage.png](https://i.postimg.cc/brXF6zDC/init-stage.png)](https://postimg.cc/bDTTrfRk)
+
 # Publisher and Peer Nodes
 
-A CX chain works by using the Skycoin platform. In order to start broadcasting transactions and storing them on a blockchain, you need to have a publisher and a peer node.
+A CX chain works by using the Skycoin platform. In order to start broadcasting transactions and storing them on a blockchain, you need to have a publisher and a peer node. The publisher node is in charge of signing the blocks that are being created on the blockchain, while the peer node has the purpose of receiving the transactions and running them against the current program state of a CX chain.
 
-<!--- Ask for formal definitions -->
+In order to start a publisher node, the `--publisher` flag needs to be given to the `cx` command. For example:
 
-<!--- Explain that creating a new CX chain requires deleting the data directory -->
+```
+cx --publisher --genesis-address $GENESIS_ADDRESS \
+   --genesis-signature $GENESIS_SIGNATURE \
+   --secret-key $SECRET_KEY \
+   --public-key $PUBLIC_KEY
+```
+
+In the case of a peer node, the `--peer` flag is given to the `cx` command. For example:
+
+```
+cx --peer --genesis-address $GENESIS_ADDRESS \
+   --port 6001 \
+   --genesis-signature $GENESIS_SIGNATURE \
+   --public-key $PUBLIC_KEY
+```
+
+The data directory for the publisher node is stored at `$HOME/.cxcoin`, while the data directory for the peer node is stored at `tmp/6001`. This will be changed in the future, as the peer node's data will be deleted every time the server storing the data directory is rebooted.
+
+Note that if a new CX chain (a different blockchain code) needs to be created, the data directory of the peer node is required to be manually deleted (for example, by running the command `rm -r /tmp/6001`).
 
 # Wallet
 
@@ -286,3 +306,7 @@ func main() {
 ```
 
 If the transaction code in the second snippet is run using the `--transaction` flag, the program state of the CX chain represented by the first code snippet will still be holding `10` as the value of the global variable `Num`. In contrast, if the second code snippet is run using the `--broadcast` flag, the program state of the CX chain will be mutated, and the value of the global variable `Num` will now be changed to `11`.
+
+The diagram below depicts the workflow of a CX chain after its initialization. It can be seen how blockchain codes are used to form a transaction that will be changing the current program state in order to generate a new program state to be used by future transactions.
+
+[![mutating-querying-stage.png](https://i.postimg.cc/KjnpwdtZ/mutating-querying-stage.png)](https://postimg.cc/9wQBqgxS)

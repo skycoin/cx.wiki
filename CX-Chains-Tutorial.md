@@ -11,10 +11,6 @@ Table of Contents
    * [More examples](#more-examples)
       * [Hello, world!](#hello-world)
       * [Blockchain counter](#blockchain-counter)
-      * [Saving factorial state to run later](#saving-factorial-state-to-run-later)
-      * [Mario video game, save score](#mario-video-game-save-score)
-      * [Smart contract](#smart-contract)
-      * [Paying salaries](#paying-salaries)
 
 # Introduction to CX chains
 
@@ -323,8 +319,4 @@ cx --heap-initial 100 --stack-size 100 --blockchain examples/blockchain/counter-
 
 ```bash
 cx --heap-initial 100 --stack-size 100 --transaction examples/blockchain/counter-txn.cx 
-```
-
-```bash
-cx --heap-initial 100 --stack-size 100 --broadcast examples/blockchain/counter-txn.cx 
 ```

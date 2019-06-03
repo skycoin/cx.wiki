@@ -290,6 +290,7 @@ cx --secret-key $SECRET_KEY --broadcast examples/blockchain/counter-txn.cx
 At the time of writing, the CXChain implementation suffers from a number of limitations and bugs. But remember that this is only a beta version and we will work to improve the state of CX and Skycoin Fiber.
 
 * CXChain has only been tested on Linux, and the Debian distribution at that.
+* Currently the heap memory segment is not being stored as part of a CX chain's program state. As a consequent, slices, pointers and arrays/slices of strings do not work.
 * You cannot send and receive SKY or any other cryptocurrency on Fiber (which is a good thing, as this CX chains are still in their experimental stage).
 * You need to wait a few seconds before creating and broadcasting a new transaction.
 * We don't have any security mechanism to prevent someone from calling or accessing certain parts of a CX chain's program state.  If you need security at this point, you should set up a firewall to your development workstation or work offline.
